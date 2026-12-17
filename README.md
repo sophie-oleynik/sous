@@ -30,6 +30,12 @@ pnpm --filter @sous/api start:dev
 Postgres is exposed on port **5433** to avoid clashing with a local instance on 5432.
 The API runs on http://localhost:3000/api, Swagger docs at http://localhost:3000/docs.
 
+### Auth
+
+Register and log in via `/api/auth/*`. The login response returns a short-lived JWT access
+token; a rotating refresh token is stored in an httpOnly cookie, and reuse of an old refresh
+token revokes the whole session. Set `JWT_ACCESS_SECRET` in `.env` (see `.env.example`).
+
 ### Database migrations
 
 ```bash
