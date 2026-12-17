@@ -24,6 +24,17 @@ Requirements: Node 22+, pnpm, Docker.
 pnpm install
 cp .env.example .env
 docker compose up -d
+pnpm --filter @sous/api start:dev
+```
+
+Postgres is exposed on port **5433** to avoid clashing with a local instance on 5432.
+The API runs on http://localhost:3000/api, Swagger docs at http://localhost:3000/docs.
+
+### Database migrations
+
+```bash
+pnpm --filter @sous/api migration:generate src/database/migrations/<Name>
+pnpm --filter @sous/api migration:run
 ```
 
 ## Repository layout

@@ -9,3 +9,4 @@ coverage/
 *.log
 .vite/
 .turbo/
+*.tsbuildinfo
