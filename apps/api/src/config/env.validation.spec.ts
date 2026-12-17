@@ -1,6 +1,11 @@
 import { validateEnv } from './env.validation.js';
 
-const valid = { POSTGRES_USER: 'u', POSTGRES_PASSWORD: 'p', POSTGRES_DB: 'd' };
+const valid = {
+  POSTGRES_USER: 'u',
+  POSTGRES_PASSWORD: 'p',
+  POSTGRES_DB: 'd',
+  JWT_ACCESS_SECRET: 'x'.repeat(32),
+};
 
 describe('validateEnv', () => {
   it('applies defaults and coerces numbers', () => {

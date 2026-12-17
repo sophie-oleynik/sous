@@ -14,7 +14,7 @@ describe('AuthService.register', () => {
       create,
     } as unknown as UsersService;
 
-    await new AuthService(users).register(dto);
+    await new AuthService(users, {} as never, {} as never).register(dto);
 
     const saved = create.mock.calls[0][0];
     expect(saved.passwordHash).not.toBe(dto.password);
@@ -27,7 +27,9 @@ describe('AuthService.register', () => {
       create: vi.fn(),
     } as unknown as UsersService;
 
-    await expect(new AuthService(users).register(dto)).rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      new AuthService(users, {} as never, {} as never).register(dto),
+    ).rejects.toBeInstanceOf(ConflictException);
     expect(users.create).not.toHaveBeenCalled();
   });
 });
