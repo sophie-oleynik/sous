@@ -13,5 +13,11 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  {
+    // Migrations are loaded by Node directly (no bundler), which does not drop
+    // type-only imports unless they are marked with `import type`.
+    files: ['apps/api/src/database/migrations/*.ts'],
+    rules: { '@typescript-eslint/consistent-type-imports': 'error' },
+  },
   prettier,
 );

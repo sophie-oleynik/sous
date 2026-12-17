@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateRefreshTokens1797510554106 implements MigrationInterface {
   name = 'CreateRefreshTokens1797510554106';
