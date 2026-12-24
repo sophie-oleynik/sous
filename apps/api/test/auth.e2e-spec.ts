@@ -24,7 +24,6 @@ describe('Auth (e2e)', () => {
     setupApp(app);
     await app.init();
     dataSource = app.get(DataSource);
-    await dataSource.runMigrations();
   });
 
   afterAll(async () => {
