@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -23,8 +24,9 @@ import {
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import type { AuthUser } from '../auth/jwt.strategy.js';
+import { ListRecipesQueryDto } from './dto/list-recipes-query.dto.js';
 import { CreateRecipeDto } from './dto/recipe-input.dto.js';
-import { RecipeDetailsDto } from './dto/recipe-response.dto.js';
+import { RecipeDetailsDto, RecipePageDto, RecipeSummaryDto } from './dto/recipe-response.dto.js';
 import { UpdateRecipeDto } from './dto/update-recipe.dto.js';
 import { RecipesService } from './recipes.service.js';
 
@@ -43,6 +45,22 @@ export class RecipesController {
     @Body() dto: CreateRecipeDto,
   ): Promise<RecipeDetailsDto> {
     return RecipeDetailsDto.from(await this.recipes.create(user.id, dto));
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List and search recipes' })
+  @ApiOkResponse({ type: RecipePageDto })
+  async list(
+    @CurrentUser() user: AuthUser,
+    @Query() query: ListRecipesQueryDto,
+  ): Promise<RecipePageDto> {
+    const [recipes, total] = await this.recipes.list(user.id, query);
+    return {
+      items: recipes.map((recipe) => RecipeSummaryDto.from(recipe)),
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
   }
 
   @Get(':id')

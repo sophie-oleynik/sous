@@ -57,3 +57,10 @@ export class RecipeDetailsDto extends RecipeSummaryDto {
     };
   }
 }
+
+export class RecipePageDto {
+  @ApiProperty({ type: [RecipeSummaryDto] }) items!: RecipeSummaryDto[];
+  @ApiProperty() total!: number;
+  @ApiProperty() page!: number;
+  @ApiProperty() limit!: number;
+}

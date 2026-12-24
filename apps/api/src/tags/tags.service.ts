@@ -9,8 +9,20 @@ export const normalizeTag = (name: string) => name.trim().toLowerCase().replace(
 export class TagsService {
   constructor(@InjectRepository(Tag) private readonly tags: Repository<Tag>) {}
 
-  findAll(): Promise<Tag[]> {
-    return this.tags.find({ order: { name: 'ASC' } });
+  /** Only tags of recipes the user can see, so private tags don't leak to others. */
+  findVisible(userId: string): Promise<Tag[]> {
+    return this.tags
+      .createQueryBuilder('tag')
+      .where(
+        `EXISTS (
+          SELECT 1 FROM recipe_tags rt
+          JOIN recipes r ON r.id = rt.recipe_id
+          WHERE rt.tag_id = tag.id AND (r.author_id = :userId OR r.is_public)
+        )`,
+        { userId },
+      )
+      .orderBy('tag.name', 'ASC')
+      .getMany();
   }
 
   /** Returns tags for the given names, creating the missing ones. */

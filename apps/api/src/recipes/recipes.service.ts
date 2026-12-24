@@ -1,7 +1,8 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { TagsService } from '../tags/tags.service.js';
+import { normalizeTag, TagsService } from '../tags/tags.service.js';
+import type { ListRecipesQueryDto } from './dto/list-recipes-query.dto.js';
 import type { CreateRecipeDto, IngredientInputDto, StepInputDto } from './dto/recipe-input.dto.js';
 import type { UpdateRecipeDto } from './dto/update-recipe.dto.js';
 import { RecipeIngredient } from './entities/recipe-ingredient.entity.js';
@@ -16,6 +17,9 @@ const toIngredients = (items: IngredientInputDto[]) =>
     position,
   }));
 
+/** Makes user input match literally inside LIKE patterns. */
+export const likePattern = (value: string) => `%${value.replace(/[\\%_]/g, '\\$&')}%`;
+
 const toSteps = (items: StepInputDto[]) => items.map(({ text }, position) => ({ text, position }));
 
 @Injectable()
@@ -24,6 +28,46 @@ export class RecipesService {
     @InjectRepository(Recipe) private readonly recipes: Repository<Recipe>,
     private readonly tags: TagsService,
   ) {}
+
+  async list(userId: string, query: ListRecipesQueryDto): Promise<[Recipe[], number]> {
+    const { scope, search, tag, ingredient, maxMinutes, page, limit } = query;
+    const qb = this.recipes.createQueryBuilder('recipe').leftJoinAndSelect('recipe.tags', 'tags');
+
+    if (scope === 'mine') qb.where('recipe.authorId = :userId', { userId });
+    else if (scope === 'public') qb.where('recipe.isPublic = true');
+    else qb.where('(recipe.authorId = :userId OR recipe.isPublic = true)', { userId });
+
+    if (search) {
+      qb.andWhere('(recipe.title ILIKE :search OR recipe.description ILIKE :search)', {
+        search: likePattern(search),
+      });
+    }
+    // EXISTS rather than joins, so filtering doesn't trim the tags returned or skew paging.
+    if (tag) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
+                 WHERE rt.recipe_id = recipe.id AND t.name = :tag)`,
+        { tag: normalizeTag(tag) },
+      );
+    }
+    if (ingredient) {
+      qb.andWhere(
+        `EXISTS (SELECT 1 FROM recipe_ingredients i
+                 WHERE i.recipe_id = recipe.id AND i.name ILIKE :ingredient)`,
+        { ingredient: likePattern(ingredient) },
+      );
+    }
+    if (maxMinutes !== undefined) {
+      qb.andWhere('recipe.prepMinutes + recipe.cookMinutes <= :maxMinutes', { maxMinutes });
+    }
+
+    return qb
+      .orderBy('recipe.createdAt', 'DESC')
+      .addOrderBy('recipe.id', 'ASC')
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+  }
 
   /** Own recipes and public ones are visible; everything else looks like it doesn't exist. */
   async findVisible(id: string, userId: string): Promise<Recipe> {
