@@ -36,6 +36,16 @@ Register and log in via `/api/auth/*`. The login response returns a short-lived 
 token; a rotating refresh token is stored in an httpOnly cookie, and reuse of an old refresh
 token revokes the whole session. Set `JWT_ACCESS_SECRET` in `.env` (see `.env.example`).
 
+### Recipes
+
+| Endpoint                                            | Description                                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `GET /api/recipes`                                  | List with `scope`, `search`, `tag`, `ingredient`, `maxMinutes`, `page`, `limit` |
+| `POST /api/recipes`                                 | Create with ingredients, steps and tags                                         |
+| `GET /api/recipes/:id`                              | Your own or a public recipe                                                     |
+| `PATCH /api/recipes/:id`, `DELETE /api/recipes/:id` | Author only                                                                     |
+| `GET /api/tags`                                     | Tags visible to you                                                             |
+
 ### Database migrations
 
 ```bash
