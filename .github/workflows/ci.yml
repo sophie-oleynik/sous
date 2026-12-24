@@ -14,6 +14,7 @@ jobs:
       POSTGRES_USER: sous
       POSTGRES_PASSWORD: sous
       POSTGRES_DB: sous
+      JWT_ACCESS_SECRET: ci-only-secret-at-least-32-characters-long
     services:
       postgres:
         image: postgres:17-alpine

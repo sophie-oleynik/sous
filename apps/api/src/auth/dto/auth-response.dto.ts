@@ -1,0 +1,10 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { UserResponseDto } from './user-response.dto.js';
+
+export class AuthResponseDto {
+  @ApiProperty({ description: 'Short-lived JWT; send as `Authorization: Bearer <token>`' })
+  accessToken!: string;
+
+  @ApiProperty({ type: UserResponseDto })
+  user!: UserResponseDto;
+}

@@ -16,6 +16,8 @@ export function buildDataSourceOptions(env: DbEnv): DataSourceOptions {
     database: env.POSTGRES_DB,
     // Schema changes go through migrations only, never `synchronize`.
     synchronize: false,
+    // gen_random_uuid() is built in on modern Postgres via pgcrypto.
+    uuidExtension: 'pgcrypto',
     migrations: [`${import.meta.dirname}/migrations/*.{ts,js}`],
   };
 }
