@@ -1,3 +1,8 @@
 packages:
   - apps/*
   - packages/*
+
+# pnpm refuses to install until every package with a build script is allowed or denied.
+allowBuilds:
+  esbuild: true # fetches its platform binary (used by tsx and vite)
+  '@scarf/scarf': false # install-time analytics only
