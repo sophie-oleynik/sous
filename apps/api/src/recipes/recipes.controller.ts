@@ -1,0 +1,81 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { CurrentUser } from '../auth/current-user.decorator.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import type { AuthUser } from '../auth/jwt.strategy.js';
+import { CreateRecipeDto } from './dto/recipe-input.dto.js';
+import { RecipeDetailsDto } from './dto/recipe-response.dto.js';
+import { UpdateRecipeDto } from './dto/update-recipe.dto.js';
+import { RecipesService } from './recipes.service.js';
+
+@ApiTags('recipes')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('recipes')
+export class RecipesController {
+  constructor(private readonly recipes: RecipesService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a recipe' })
+  @ApiCreatedResponse({ type: RecipeDetailsDto })
+  async create(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CreateRecipeDto,
+  ): Promise<RecipeDetailsDto> {
+    return RecipeDetailsDto.from(await this.recipes.create(user.id, dto));
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get a recipe (your own or a public one)' })
+  @ApiOkResponse({ type: RecipeDetailsDto })
+  @ApiNotFoundResponse()
+  async findOne(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<RecipeDetailsDto> {
+    return RecipeDetailsDto.from(await this.recipes.findVisible(id, user.id));
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update your recipe' })
+  @ApiOkResponse({ type: RecipeDetailsDto })
+  @ApiForbiddenResponse()
+  @ApiNotFoundResponse()
+  async update(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateRecipeDto,
+  ): Promise<RecipeDetailsDto> {
+    return RecipeDetailsDto.from(await this.recipes.update(id, user.id, dto));
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete your recipe' })
+  @ApiNoContentResponse()
+  @ApiForbiddenResponse()
+  @ApiNotFoundResponse()
+  remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.recipes.remove(id, user.id);
+  }
+}
