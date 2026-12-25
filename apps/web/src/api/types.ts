@@ -18,6 +18,7 @@ export interface RecipeSummary {
   prepMinutes: number;
   cookMinutes: number;
   isPublic: boolean;
+  isFavorite: boolean;
   tags: string[];
   createdAt: string;
   updatedAt: string;
@@ -51,4 +52,12 @@ export interface RecipeInput {
   ingredients: Ingredient[];
   steps: { text: string }[];
   tags: string[];
+}
+
+export interface ShoppingItem {
+  id: string;
+  name: string;
+  amount: number | null;
+  unit: string | null;
+  checked: boolean;
 }

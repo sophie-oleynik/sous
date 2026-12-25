@@ -33,7 +33,14 @@ describe('recipe form mapping', () => {
 
   it('round-trips a saved recipe', () => {
     const input = toRecipeInput(recipeSchema.parse(filled));
-    const saved = { ...input, id: '1', authorId: '2', createdAt: '', updatedAt: '' };
+    const saved = {
+      ...input,
+      id: '1',
+      authorId: '2',
+      isFavorite: false,
+      createdAt: '',
+      updatedAt: '',
+    };
     expect(toRecipeInput(toFormValues(saved))).toEqual(input);
   });
 });
