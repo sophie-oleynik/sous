@@ -49,6 +49,12 @@ token revokes the whole session. Set `JWT_ACCESS_SECRET` in `.env` (see `.env.ex
 | `GET /api/recipes/:id`                              | Your own or a public recipe                                                     |
 | `PATCH /api/recipes/:id`, `DELETE /api/recipes/:id` | Author only                                                                     |
 | `GET /api/tags`                                     | Tags visible to you                                                             |
+| `PUT`, `DELETE /api/recipes/:id/favorite`           | Save or unsave a recipe                                                         |
+| `GET /api/shopping-list`                            | Your list, unchecked items first                                                |
+| `POST /api/shopping-list`                           | Add an item by hand                                                             |
+| `POST /api/shopping-list/recipes/:id`               | Add a recipe's ingredients, scaled to `servings`                                |
+| `PATCH`, `DELETE /api/shopping-list/:id`            | Check or remove an item                                                         |
+| `DELETE /api/shopping-list/checked`                 | Clear checked items                                                             |
 
 ### Database migrations
 
