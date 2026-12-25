@@ -19,6 +19,20 @@ const splitTags = (value: string) =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
+export const ingredientSchema = z.object({
+  name: z.string().trim().min(1, 'Enter a name').max(100, 'At most 100 characters'),
+  amount: z.string().refine((value) => {
+    if (!value.trim()) return true;
+    const amount = parseAmount(value);
+    return /^\d+([.,]\d{1,3})?$/.test(value.trim()) && amount >= 0.001 && amount <= 100000;
+  }, 'Enter a number like 2 or 0.5'),
+  unit: z.string().trim().max(20, 'At most 20 characters'),
+});
+
+export function toIngredient({ name, amount, unit }: z.infer<typeof ingredientSchema>) {
+  return { name, amount: amount.trim() ? parseAmount(amount) : null, unit: unit || null };
+}
+
 // Limits mirror the API's CreateRecipeDto. Everything is a string, as typed into inputs.
 export const recipeSchema = z.object({
   title: z.string().trim().min(1, 'Enter a title').max(120, 'At most 120 characters'),
@@ -35,17 +49,7 @@ export const recipeSchema = z.object({
       'Each tag can be at most 40 characters',
     ),
   ingredients: z
-    .array(
-      z.object({
-        name: z.string().trim().min(1, 'Enter a name').max(100, 'At most 100 characters'),
-        amount: z.string().refine((value) => {
-          if (!value.trim()) return true;
-          const amount = parseAmount(value);
-          return /^\d+([.,]\d{1,3})?$/.test(value.trim()) && amount >= 0.001 && amount <= 100000;
-        }, 'Enter a number like 2 or 0.5'),
-        unit: z.string().trim().max(20, 'At most 20 characters'),
-      }),
-    )
+    .array(ingredientSchema)
     .min(1, 'Add at least one ingredient')
     .max(100, 'At most 100 ingredients'),
   steps: z
@@ -101,11 +105,7 @@ export function toRecipeInput(values: RecipeFormValues): RecipeInput {
     cookMinutes: Number(values.cookMinutes),
     isPublic: values.isPublic,
     tags: splitTags(values.tags),
-    ingredients: values.ingredients.map(({ name, amount, unit }) => ({
-      name,
-      amount: amount.trim() ? parseAmount(amount) : null,
-      unit: unit || null,
-    })),
+    ingredients: values.ingredients.map(toIngredient),
     steps: values.steps,
   };
 }

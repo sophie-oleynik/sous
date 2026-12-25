@@ -6,7 +6,7 @@ import { Select } from '../components/ui/Select';
 import { RecipeCard } from '../recipes/RecipeCard';
 import { SearchField } from '../recipes/SearchField';
 
-const SCOPE_LABELS = { mine: 'My recipes', public: 'Public', all: 'All' };
+const SCOPE_LABELS = { mine: 'My recipes', favorites: 'Favorites', public: 'Public', all: 'All' };
 
 /** Filters live in the URL, so they survive reloads, the back button and sharing. */
 function readFilters(params: URLSearchParams): RecipeFilters {
@@ -123,7 +123,9 @@ export function RecipesPage() {
                 ? 'No recipes match these filters.'
                 : filters.scope === 'mine'
                   ? 'You have no recipes yet. Add your first one!'
-                  : 'No recipes here yet.'}
+                  : filters.scope === 'favorites'
+                    ? 'Tap the heart on a recipe to save it here.'
+                    : 'No recipes here yet.'}
             </p>
           )}
         </Card>

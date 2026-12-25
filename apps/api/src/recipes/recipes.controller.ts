@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -85,6 +86,29 @@ export class RecipesController {
     @Body() dto: UpdateRecipeDto,
   ): Promise<RecipeDetailsDto> {
     return RecipeDetailsDto.from(await this.recipes.update(id, user.id, dto));
+  }
+
+  @Put(':id/favorite')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Save a recipe to favorites' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  addFavorite(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.recipes.addFavorite(id, user.id);
+  }
+
+  @Delete(':id/favorite')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Remove a recipe from favorites' })
+  @ApiNoContentResponse()
+  removeFavorite(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.recipes.removeFavorite(id, user.id);
   }
 
   @Delete(':id')

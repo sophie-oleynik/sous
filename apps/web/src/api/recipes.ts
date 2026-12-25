@@ -1,8 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from './client';
-import type { RecipeDetails, RecipeInput, RecipePage } from './types';
+import type { RecipeDetails, RecipeSummary, RecipeInput, RecipePage } from './types';
 
-export const SCOPES = ['mine', 'public', 'all'] as const;
+export const SCOPES = ['mine', 'favorites', 'public', 'all'] as const;
 
 export interface RecipeFilters {
   scope: (typeof SCOPES)[number];
@@ -68,5 +68,39 @@ export function useDeleteRecipe(id: string) {
       void queryClient.invalidateQueries({ queryKey: ['recipes'] });
       void queryClient.invalidateQueries({ queryKey: ['tags'] });
     },
+  });
+}
+
+/** Flips the heart immediately and rolls back if the request fails. */
+export function useToggleFavorite(id: string) {
+  const queryClient = useQueryClient();
+
+  const apply = (isFavorite: boolean) => {
+    queryClient.setQueryData<RecipeDetails>(['recipe', id], (recipe) =>
+      recipe ? { ...recipe, isFavorite } : recipe,
+    );
+    queryClient.setQueriesData<RecipePage>({ queryKey: ['recipes'] }, (page) =>
+      page
+        ? {
+            ...page,
+            items: page.items.map((item: RecipeSummary) =>
+              item.id === id ? { ...item, isFavorite } : item,
+            ),
+          }
+        : page,
+    );
+  };
+
+  return useMutation({
+    mutationFn: (isFavorite: boolean) =>
+      apiFetch<void>(`/recipes/${id}/favorite`, { method: isFavorite ? 'PUT' : 'DELETE' }),
+    onMutate: async (isFavorite) => {
+      // An in-flight refetch would overwrite the optimistic value with the old one.
+      await queryClient.cancelQueries({ queryKey: ['recipes'] });
+      await queryClient.cancelQueries({ queryKey: ['recipe', id] });
+      apply(isFavorite);
+    },
+    onError: (_error, isFavorite) => apply(!isFavorite),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['recipes'] }),
   });
 }

@@ -10,6 +10,7 @@ export class RecipeSummaryDto {
   @ApiProperty() prepMinutes!: number;
   @ApiProperty() cookMinutes!: number;
   @ApiProperty() isPublic!: boolean;
+  @ApiProperty() isFavorite!: boolean;
   @ApiProperty({ type: [String] }) tags!: string[];
   @ApiProperty() createdAt!: Date;
   @ApiProperty() updatedAt!: Date;
@@ -24,6 +25,7 @@ export class RecipeSummaryDto {
       prepMinutes: recipe.prepMinutes,
       cookMinutes: recipe.cookMinutes,
       isPublic: recipe.isPublic,
+      isFavorite: recipe.isFavorite ?? false,
       tags: (recipe.tags ?? []).map((tag) => tag.name).sort(),
       createdAt: recipe.createdAt,
       updatedAt: recipe.updatedAt,

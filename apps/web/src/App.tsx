@@ -7,6 +7,7 @@ import { NewRecipePage } from './pages/NewRecipePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RecipePage } from './pages/RecipePage';
 import { RecipesPage } from './pages/RecipesPage';
+import { ShoppingListPage } from './pages/ShoppingListPage';
 import { RegisterPage } from './pages/RegisterPage';
 
 export function App() {
@@ -19,6 +20,7 @@ export function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<RecipesPage />} />
+          <Route path="shopping-list" element={<ShoppingListPage />} />
           <Route path="recipes/new" element={<NewRecipePage />} />
           <Route path="recipes/:id" element={<RecipePage />} />
           <Route path="recipes/:id/edit" element={<EditRecipePage />} />

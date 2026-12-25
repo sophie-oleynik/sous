@@ -61,6 +61,9 @@ export class Recipe {
   })
   tags?: Tag[];
 
+  /** Whether the current viewer saved it. Not a column. */
+  isFavorite?: boolean;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 

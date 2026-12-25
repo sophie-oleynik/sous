@@ -159,4 +159,23 @@ describe('Recipes (e2e)', () => {
     expect((await list(stranger, { scope: 'mine' })).total).toBe(0);
     await http().get('/api/recipes').set(as(author)).query({ limit: 500 }).expect(400);
   });
+
+  it('saves favorites per user and hides ones that became private', async () => {
+    const { id } = await create(author, { ...pancakes, isPublic: true });
+    const favorite = () => http().put(`/api/recipes/${id}/favorite`).set(as(stranger));
+
+    await favorite().expect(204);
+    await favorite().expect(204);
+    const saved = await list(stranger, { scope: 'favorites' });
+    expect(saved.items.map((r: { id: string }) => r.id)).toEqual([id]);
+    expect(saved.items[0].isFavorite).toBe(true);
+    const own = await http().get(`/api/recipes/${id}`).set(as(author)).expect(200);
+    expect(own.body.isFavorite).toBe(false);
+
+    await http().patch(`/api/recipes/${id}`).set(as(author)).send({ isPublic: false }).expect(200);
+    expect((await list(stranger, { scope: 'favorites' })).total).toBe(0);
+    await favorite().expect(404);
+
+    await http().delete(`/api/recipes/${id}/favorite`).set(as(stranger)).expect(204);
+  });
 });
