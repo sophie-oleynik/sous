@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic colors: components use these, so they never need their own dark: variants. */
+:root {
+  --bg: #fbf7f2;
+  --surface: #ffffff;
+  --text: #2b211b;
+  --muted: #6f6259;
+  --line: #e8ded3;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-text: #ffffff;
+  --danger: #b91c1c;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #181310;
+  --surface: #231c18;
+  --text: #f4ede6;
+  --muted: #b5a89e;
+  --line: #3a302a;
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-text: #2b1307;
+  --danger: #fca5a5;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-danger: var(--danger);
+}
+
+body {
+  @apply bg-bg text-text antialiased;
+}
