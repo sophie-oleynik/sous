@@ -15,6 +15,7 @@ const recipe = {
   prepMinutes: 1,
   cookMinutes: 2,
   isPublic: true,
+  isFavorite: false,
   tags: [],
   ingredients: [{ name: 'Bread', amount: 2, unit: 'slices' }],
   steps: [{ text: 'Toast it.' }],

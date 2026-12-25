@@ -4,7 +4,9 @@ import { useDeleteRecipe, useRecipe } from '../api/recipes';
 import { useAuth } from '../auth/AuthContext';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { formatAmount, formatMinutes } from '../recipes/format';
+import { FavoriteButton } from '../recipes/FavoriteButton';
+import { formatMinutes } from '../recipes/format';
+import { Ingredients } from '../recipes/Ingredients';
 import { LoadError, Loading } from '../recipes/QueryState';
 import { TagList } from '../recipes/TagList';
 
@@ -70,30 +72,22 @@ export function RecipePage() {
       <header className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h1 className="text-3xl font-bold break-words">{recipe.title}</h1>
-          {recipe.authorId === user?.id && <OwnerActions id={recipe.id} />}
+          <div className="flex flex-wrap gap-2">
+            <FavoriteButton id={recipe.id} title={recipe.title} isFavorite={recipe.isFavorite} />
+            {recipe.authorId === user?.id && <OwnerActions id={recipe.id} />}
+          </div>
         </div>
         {recipe.description && <p className="whitespace-pre-line">{recipe.description}</p>}
         <p className="text-sm text-muted">
-          {recipe.servings} servings · Prep {formatMinutes(recipe.prepMinutes)} · Cook{' '}
-          {formatMinutes(recipe.cookMinutes)} · {recipe.isPublic ? 'Public' : 'Private'}
+          Prep {formatMinutes(recipe.prepMinutes)} · Cook {formatMinutes(recipe.cookMinutes)} ·{' '}
+          {recipe.isPublic ? 'Public' : 'Private'}
         </p>
         <TagList tags={recipe.tags} />
       </header>
 
       <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
-        <Card className="self-start">
-          <h2 className="mb-3 text-lg font-semibold">Ingredients</h2>
-          <ul className="divide-y divide-line">
-            {recipe.ingredients.map((item, index) => (
-              <li key={index} className="flex justify-between gap-3 py-2">
-                <span>{item.name}</span>
-                <span className="text-right text-muted">
-                  {formatAmount(item.amount, item.unit)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        {/* The key resets the chosen servings when the route moves to another recipe. */}
+        <Ingredients key={recipe.id} recipe={recipe} />
         <Card>
           <h2 className="mb-3 text-lg font-semibold">Method</h2>
           <ol className="list-decimal space-y-4 pl-5 marker:font-semibold marker:text-accent">
