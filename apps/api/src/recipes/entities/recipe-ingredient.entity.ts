@@ -1,5 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import type { Relation } from 'typeorm';
+import { numericTransformer } from '../../database/numeric.transformer.js';
 import { Recipe } from './recipe.entity.js';
 
 @Entity('recipe_ingredients')
@@ -24,10 +25,7 @@ export class RecipeIngredient {
     precision: 10,
     scale: 3,
     nullable: true,
-    transformer: {
-      to: (value: number | null) => value,
-      from: (value: string | null) => (value === null ? null : Number(value)),
-    },
+    transformer: numericTransformer,
   })
   amount!: number | null;
 

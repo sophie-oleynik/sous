@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+import { Favorite } from '../favorites/favorite.entity.js';
 import { normalizeTag, TagsService } from '../tags/tags.service.js';
 import type { ListRecipesQueryDto } from './dto/list-recipes-query.dto.js';
 import type { CreateRecipeDto, IngredientInputDto, StepInputDto } from './dto/recipe-input.dto.js';
@@ -26,6 +27,7 @@ const toSteps = (items: StepInputDto[]) => items.map(({ text }, position) => ({ 
 export class RecipesService {
   constructor(
     @InjectRepository(Recipe) private readonly recipes: Repository<Recipe>,
+    @InjectRepository(Favorite) private readonly favorites: Repository<Favorite>,
     private readonly tags: TagsService,
   ) {}
 
@@ -36,6 +38,14 @@ export class RecipesService {
     if (scope === 'mine') qb.where('recipe.authorId = :userId', { userId });
     else if (scope === 'public') qb.where('recipe.isPublic = true');
     else qb.where('(recipe.authorId = :userId OR recipe.isPublic = true)', { userId });
+
+    // A favorite that its author later made private stays hidden, thanks to the rule above.
+    if (scope === 'favorites') {
+      qb.andWhere(
+        'EXISTS (SELECT 1 FROM favorites f WHERE f.recipe_id = recipe.id AND f.user_id = :userId)',
+        { userId },
+      );
+    }
 
     if (search) {
       qb.andWhere('(recipe.title ILIKE :search OR recipe.description ILIKE :search)', {
@@ -61,12 +71,39 @@ export class RecipesService {
       qb.andWhere('recipe.prepMinutes + recipe.cookMinutes <= :maxMinutes', { maxMinutes });
     }
 
-    return qb
+    const [recipes, total] = await qb
       .orderBy('recipe.createdAt', 'DESC')
       .addOrderBy('recipe.id', 'ASC')
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
+    await this.markFavorites(recipes, userId);
+    return [recipes, total];
+  }
+
+  async addFavorite(id: string, userId: string): Promise<void> {
+    await this.findVisible(id, userId);
+    // Saving twice is fine.
+    await this.favorites
+      .createQueryBuilder()
+      .insert()
+      .values({ userId, recipeId: id })
+      .orIgnore()
+      .execute();
+  }
+
+  async removeFavorite(id: string, userId: string): Promise<void> {
+    await this.favorites.delete({ userId, recipeId: id });
+  }
+
+  private async markFavorites(recipes: Recipe[], userId: string): Promise<void> {
+    if (recipes.length === 0) return;
+    const saved = await this.favorites.findBy({
+      userId,
+      recipeId: In(recipes.map((recipe) => recipe.id)),
+    });
+    const ids = new Set(saved.map((favorite) => favorite.recipeId));
+    for (const recipe of recipes) recipe.isFavorite = ids.has(recipe.id);
   }
 
   /** Own recipes and public ones are visible; everything else looks like it doesn't exist. */
@@ -78,6 +115,7 @@ export class RecipesService {
     if (!recipe || (recipe.authorId !== userId && !recipe.isPublic)) {
       throw new NotFoundException('Recipe not found');
     }
+    await this.markFavorites([recipe], userId);
     return recipe;
   }
 

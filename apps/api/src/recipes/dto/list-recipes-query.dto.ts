@@ -2,13 +2,13 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
-export const RECIPE_SCOPES = ['mine', 'public', 'all'] as const;
+export const RECIPE_SCOPES = ['mine', 'public', 'all', 'favorites'] as const;
 
 export class ListRecipesQueryDto {
   @ApiPropertyOptional({
     enum: RECIPE_SCOPES,
     default: 'mine',
-    description: '`all` means your recipes plus public ones',
+    description: '`all` means your recipes plus public ones; `favorites` are the ones you saved',
   })
   @IsOptional()
   @IsIn(RECIPE_SCOPES)
