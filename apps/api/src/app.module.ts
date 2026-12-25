@@ -4,6 +4,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { RecipesModule } from './recipes/recipes.module.js';
+import { ShoppingListModule } from './shopping-list/shopping-list.module.js';
 import { UsersModule } from './users/users.module.js';
 import { HealthModule } from './health/health.module.js';
 
@@ -19,6 +20,7 @@ import { HealthModule } from './health/health.module.js';
     UsersModule,
     AuthModule,
     RecipesModule,
+    ShoppingListModule,
   ],
 })
 export class AppModule {}
